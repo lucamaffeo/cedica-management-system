@@ -50,14 +50,14 @@ class ProductionConfig(Config):
 
 class DevelopmentConfig(Config):
     """ Development environment specific configuration """
-    MINIO_SERVER = "minio.proyecto2024.linti.unlp.edu.ar"
-    MINIO_ACCESS_KEY = "1MPYEdD45EDw2smfmRLh"
-    MINIO_SECRET_KEY = "ogMilPuE9OunHTvaQxl3qx7uoS5TANPb22xnBBuN"
-    MINIO_SECURE = True
+    MINIO_SERVER = environ.get("MINIO_SERVER", "minio.proyecto2024.linti.unlp.edu.ar")
+    MINIO_ACCESS_KEY = environ.get("MINIO_ACCESS_KEY")
+    MINIO_SECRET_KEY = environ.get("MINIO_SECRET_KEY")
+    MINIO_SECURE = environ.get("MINIO_SECURE", True)
     """ Development environment configuration """
-    DB_USER = "postgres"
-    DB_PASS = "postgres"
-    DB_HOST = "localhost"
+    DB_USER = environ.get("DATABASE_USERNAME", "postgres")
+    DB_PASS = environ.get("DATABASE_PASSWORD", "postgres")
+    DB_HOST = environ.get("DATABASE_HOST", "localhost")
     DB_PORT = "5432"
     DB_NAME = "grupo10"
     SQLALCHEMY_DATABASE_URI = (
