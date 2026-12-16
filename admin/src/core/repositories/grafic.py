@@ -131,9 +131,11 @@ def generar_grafico_barras_apiladas_ingresos():
     # Crear gráfico apilado
     plt.figure(figsize=(10, 6))
     months = [f'M{m + 1}' for m in range(12)]
+    # Cada año se apila sobre la suma de los anteriores (el primero arranca en 0)
+    bottom = [0] * 12
     for year, values in sorted(data.items()):
-        plt.bar(months, values, label=str(year), bottom=[sum(x) for x in zip(
-            *[data[y] for y in sorted(data.keys()) if y < year])])
+        plt.bar(months, values, label=str(year), bottom=bottom)
+        bottom = [b + v for b, v in zip(bottom, values)]
 
     plt.title('Ingresos por Año/Mes')
     plt.xlabel('Meses')

@@ -1,4 +1,5 @@
 {% extends "base_index.html" %}
+{% from "macros.html" import delete_button %}
 
 {% block title %}
 Listado de Documentos
@@ -28,8 +29,7 @@ Buscar por Tipo, Titulo
             <td>{{ document.title }}</td>
             <td>{{ document.upload_date.strftime('%d/%m/%Y') }}</td>
             <td>
-                <a href="{{ url_for('documents.delete', entity_type=entity_type, entity_id=entity_id, id=document.id) }}"
-                    onclick="return confirm('¿Está seguro?')">Eliminar</a>
+                {{ delete_button(url_for('documents.delete', entity_type=entity_type, entity_id=entity_id, id=document.id)) }}
                 {% if document.file.startswith('http') %}
                 <a href="{{ document.file }}" target="_blank">Ir al Documento</a>
                 {% else %}

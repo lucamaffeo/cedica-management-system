@@ -1,8 +1,8 @@
-from flask import Blueprint, redirect, render_template, request, session, url_for, flash
+from flask import Blueprint, abort, redirect, render_template, request, session, url_for, flash
 from src.core.validation.models.user import UserValidator
 from src.core.repositories import user as auth
 from src.core.repositories import role
-from src.web.helpers.auth import has_permission
+from src.web.helpers.auth import has_permission, login_required
 from src.web.helpers.flash import flash_validation_errors
 
 bp = Blueprint("users", __name__, url_prefix="/users")
@@ -53,12 +53,13 @@ def edit(id):
 
 
 @bp.route("/<int:id>/update", methods=["POST", "PATCH"])
+@login_required
 def update(id):
     # Check if the current user has permission to update another user's profile
     is_update_own = id == session["user_id"]
 
-    if not is_update_own:
-        has_permission("user_update")(lambda: None)()
+    if not is_update_own and not auth.has_permission(session["user_id"], "user_update"):
+        abort(403)
 
     data = request.form.to_dict()
 
@@ -104,6 +105,7 @@ def update(id):
 
 
 @bp.get("/profile/update")
+@login_required
 def edit_profile():
     id = session["user_id"]
     user = auth.get_user(id)
@@ -114,6 +116,7 @@ def edit_profile():
 
 
 @bp.post("/profile/update")
+@login_required
 def update_profile():
     id = session["user_id"]
     update(id)
@@ -135,6 +138,7 @@ def show(id):
 
 
 @bp.get("/profile")
+@login_required
 def profile():
     user = auth.get_user(session["user_id"])
     if not user:
@@ -144,7 +148,7 @@ def profile():
 
 
 # Delete user
-@bp.get("/<int:id>/delete")
+@bp.post("/<int:id>/delete")
 @has_permission("user_destroy")
 def delete(id):
     if id == session["user_id"]:

@@ -327,7 +327,7 @@ def update(id):
 # destroy rider
 
 
-@bp.get("/<int:id>/delete")
+@bp.post("/<int:id>/delete")
 @has_permission("rider_destroy")
 def delete(id):
     if rider_repository.delete_rider(id):

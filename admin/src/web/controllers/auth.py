@@ -1,20 +1,39 @@
+import logging
+from os import path
+
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from src.core.models.user import User
 from werkzeug.security import check_password_hash
 from src.core.repositories import user as auth
+from src.web.extensions import limiter
 from google.oauth2.id_token import verify_oauth2_token
 from google.auth.transport import requests
 from google_auth_oauthlib.flow import Flow
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
 
+logger = logging.getLogger(__name__)
+
+
+def _start_session(user):
+    # Se descarta la sesión anterior para evitar fijación de sesión
+    session.clear()
+    session.permanent = True
+    session["user_id"] = user.id
+
+
+def _google_oauth_configured():
+    return path.isfile(current_app.config.get("GOOGLE_CLIENT_SECRETS_FILE", "")) \
+        and bool(current_app.config.get("GOOGLE_REDIRECT_URI"))
+
 
 @bp.get("/")
 def login():
-    return render_template("auth/login.html")
+    return render_template("auth/login.html", google_enabled=_google_oauth_configured())
 
 
 @bp.post("/authenticate")
+@limiter.limit("5 per minute; 30 per hour", methods=["POST"])
 def authenticate():
     params = request.form
     # Check if email and password are present
@@ -31,8 +50,7 @@ def authenticate():
         return redirect(url_for("auth.login"))
 
     # Set session for user
-    session.permanent = True
-    session["user_id"] = user.id
+    _start_session(user)
     flash("La sesión se inició correctamente.", "success")
     return redirect(url_for("home"))
 
@@ -70,8 +88,13 @@ class GoogleOAuth:
 
 
 @bp.get("/google/login")
+@limiter.limit("10 per minute")
 def google_login():
     """Initiate Google OAuth flow"""
+    if not _google_oauth_configured():
+        flash("El inicio de sesión con Google no está configurado.", "error")
+        return redirect(url_for("auth.login"))
+
     # Configuration for Google OAuth
     GOOGLE_CLIENT_SECRETS_FILE = current_app.config.get(
         "GOOGLE_CLIENT_SECRETS_FILE")
@@ -107,8 +130,14 @@ def google_callback():
     try:
         # Get the expected email from session
         expected_email = session.pop('pending_google_email', None)
-        if not expected_email:
+        expected_state = session.pop('state', None)
+        if not expected_email or not expected_state:
             flash("La sesión de autenticación ha expirado.", "error")
+            return redirect(url_for("auth.login"))
+
+        # El parámetro state evita que se inyecte un callback ajeno (CSRF en OAuth)
+        if request.args.get("state") != expected_state:
+            flash("La solicitud de autenticación no es válida.", "error")
             return redirect(url_for("auth.login"))
 
         # Configuration for Google OAuth
@@ -142,11 +171,12 @@ def google_callback():
             return redirect(url_for("auth.login"))
 
         # Set session for user
-        session.permanent = True
-        session["user_id"] = user.id
+        _start_session(user)
         flash("La sesión se inició correctamente con Google.", "success")
         return redirect(url_for("home"))
 
-    except Exception as e:
-        flash(f"Error al autenticar con Google: {str(e)}", "error")
+    except Exception:
+        # El detalle va al log, no al usuario
+        logger.exception("Error en el callback de Google OAuth")
+        flash("No se pudo iniciar sesión con Google. Intentá de nuevo.", "error")
         return redirect(url_for("auth.login"))

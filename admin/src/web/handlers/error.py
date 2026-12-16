@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from flask import render_template
+from flask import jsonify, render_template, request
 
 
 @dataclass
@@ -9,21 +9,34 @@ class Error:
     description: str
 
 
-def error_not_found(e):
-    error = Error(404, "Not Found",
-                  "The Requested URL was not found on the server.")
+def _render(error):
+    # La API devuelve JSON; el panel, la página de error
+    if request.path.startswith("/api/"):
+        return jsonify({"errors": {"general": [error.description]}}), error.code
+    return render_template('error.html', error=error), error.code
 
-    return render_template('error.html', error=error), 404
+
+def error_not_found(e):
+    return _render(Error(404, "No encontrado",
+                         "La página solicitada no existe."))
 
 
 def forbidden(e):
-    error = Error(403, "Forbidden", "You shouldn't be here!")
-
-    return render_template('error.html', error=error), 403
+    return _render(Error(403, "Prohibido",
+                         "No tenés permisos para acceder a esta página."))
 
 
 def error_unauthorized(e):
-    error = Error(401, "Unauthorized",
-                  "You are not authorized to view this page.")
+    return _render(Error(401, "No autorizado",
+                         "Tenés que iniciar sesión para ver esta página."))
 
-    return render_template('error.html', error=error), 401
+
+def too_many_requests(e):
+    return _render(Error(429, "Demasiados intentos",
+                         "Hiciste demasiados pedidos seguidos. Esperá un momento y volvé a intentar."))
+
+
+def bad_request(e):
+    # Incluye los errores de token CSRF inválido o vencido
+    return _render(Error(400, "Solicitud inválida",
+                         "El formulario expiró o no es válido. Volvé a cargar la página e intentá de nuevo."))

@@ -1,4 +1,5 @@
 {% extends "base_index.html" %}
+{% from "macros.html" import delete_button %}
 
 {% block title %}
     Pagos
@@ -51,7 +52,7 @@
         <td>
             <a href="{{ url_for('payments.show', id=payment.id) }}">Ver</a><br>
             <a href="{{ url_for('payments.update', id=payment.id) }}">Editar</a><br>
-            <a href="{{ url_for('payments.delete', id=payment.id) }}" onclick="return confirm('¿Está seguro?')">Eliminar</a>
+            {{ delete_button(url_for('payments.delete', id=payment.id)) }}
         </td>
     </tr>
     {% else %}

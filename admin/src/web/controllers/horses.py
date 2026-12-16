@@ -181,7 +181,7 @@ def update(id):
 
 
 # delete horse
-@bp.get("/<int:id>/delete")
+@bp.post("/<int:id>/delete")
 @has_permission("horse_destroy")
 def delete(id):
     """

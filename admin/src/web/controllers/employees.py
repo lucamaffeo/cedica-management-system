@@ -174,7 +174,7 @@ def update(id):
 # destroy employee
 
 
-@bp.get("/<int:id>/delete")
+@bp.post("/<int:id>/delete")
 @has_permission("employee_destroy")
 def delete(id):
     """

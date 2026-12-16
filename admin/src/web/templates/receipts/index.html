@@ -1,6 +1,7 @@
 <!-- muestra la lista de recibos con paginación, y permite ordenar y filtrar los resultados -->
 
 {% extends "base_index.html" %}
+{% from "macros.html" import delete_button %}
 
 {% block title %}
 Cobros
@@ -59,7 +60,7 @@ Buscar por Nombre o Apellido de quien recibe el dinero
     <td>
         <a href="{{ url_for('receipts.show', id=receipt.id) }}">Ver</a>
         <a href="{{ url_for('receipts.edit', id=receipt.id) }}">Editar</a>
-        <a href="{{ url_for('receipts.delete', id=receipt.id) }}" onclick="return confirm('¿Está seguro?')">Eliminar</a>
+        {{ delete_button(url_for('receipts.delete', id=receipt.id)) }}
     </td>
 </tr>
 {% endfor %}

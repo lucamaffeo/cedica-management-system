@@ -12,6 +12,12 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100">
+	{% if config.DEMO_MODE %}
+	<div class="alert alert-warning text-center rounded-0 mb-0 py-2" role="status">
+		<strong>Demo:</strong> los datos son de prueba y se reinician periódicamente.
+		Ingresá con <code>admin@admin.com</code> / <code>admin</code>.
+	</div>
+	{% endif %}
 	<div class="container-fluid">
 		{% with messages = get_flashed_messages(with_categories=true) %}
 		{% if messages %}

@@ -1,310 +1,152 @@
 # 🐎 Sistema de Gestión – CEDICA
 
-Aplicación web desarrollada en equipo para la gestión integral de una organización sin fines de lucro dedicada a terapias asistidas con caballos.
+Aplicación web desarrollada en equipo para la gestión integral de CEDICA (Centro de Equitación para Discapacitados con Caballos Asistentes), una organización sin fines de lucro dedicada a terapias asistidas con caballos.
 
-## 📋 Tabla de Contenidos
-- [Descripción General](#descripción-general)
-- [Características Principales](#características-principales)
-- [Tecnologías Utilizadas](#tecnologías-utilizadas)
-- [Estructura del Proyecto](#estructura-del-proyecto)
-- [Requisitos Previos](#requisitos-previos)
-- [Instalación y Configuración](#instalación-y-configuración)
-- [Ejecución](#ejecución)
-- [Conceptos Aplicados](#conceptos-aplicados)
+El proyecto tiene dos partes:
 
-## 📝 Descripción General
+- **Admin** (`admin/`): panel de administración interno hecho con Flask, con vistas renderizadas en el servidor y una pequeña API pública.
+- **Portal** (`portal/`): sitio público hecho con Vue 3, que muestra las noticias y tiene un formulario de contacto.
 
-Sistema integral de gestión para CEDICA (Centro de Equitación para Discapacitados con Caballos Asistentes), una organización dedicada a terapias asistidas con caballos. La plataforma permite gestionar usuarios, jinetes/amazonas, equipo, caballos, cobros y generar reportes estadísticos.
+## ⚙️ Funcionalidades
 
-El proyecto está dividido en dos partes principales:
-- **Admin (Backend)**: API REST desarrollada con Python y Flask
-- **Portal (Frontend)**: Aplicación web pública desarrollada con Vue.js
+- Autenticación propia (email y contraseña con hash) y login opcional con Google.
+- Control de acceso por roles y permisos: administración, técnica, ecuestre, voluntariado y editor.
+- Gestión de usuarios, jinetes/amazonas, equipo, caballos, cobros y pagos.
+- Documentos asociados a jinetes, empleados y caballos, guardados en MinIO o en cualquier almacenamiento compatible con S3.
+- Reportes con filtros y gráficos estadísticos (matplotlib).
+- Gestión de contenidos (noticias) y de los mensajes de contacto que llegan desde el portal.
+- API pública: `GET /api/articles` (noticias publicadas) y `POST /api/messages` (formulario de contacto).
 
-## ⚙️ Características Principales
+## 🚀 Tecnologías
 
-- ✅ Sistema de autenticación robusto (sin librerías externas)
-- ✅ Control de accesos basado en roles y permisos
-- ✅ Gestión de usuarios, jinetes/amazonas y equipo terapéutico
-- ✅ Registro de pagos y cobros
-- ✅ Reportes estadísticos con gráficos
-- ✅ Gestión de caballos y documentación asociada
-- ✅ API REST completa para integración frontend
-- ✅ Portal público desarrollado en Vue.js
-- ✅ Escalabilidad con arquitectura modular
+| Parte | Stack |
+|---|---|
+| Admin | Python 3.12+, Flask 3, SQLAlchemy 2.0, PostgreSQL, Marshmallow, Flask-WTF (CSRF), Flask-Limiter, MinIO, Poetry |
+| Portal | Vue 3, Vue Router, Pinia, Axios, Tailwind CSS, Vite, reCAPTCHA v2 |
 
-## 🚀 Tecnologías Utilizadas
-
-### Backend
-- **Python** 3.12+
-- **Flask** 3.0+ - Framework web
-- **SQLAlchemy** - ORM para base de datos
-- **PostgreSQL** - Base de datos
-- **MinIO** - Almacenamiento de objetos
-- **Marshmallow** - Serialización de datos
-- **Pytest** - Testing
-- **Poetry** - Gestor de dependencias
-
-### Frontend
-- **Vue.js** 3.5+ - Framework JavaScript
-- **Vue Router** - Enrutamiento
-- **Pinia** - State management
-- **Tailwind CSS** - Framework CSS
-- **Axios** - Cliente HTTP
-- **Vite** - Build tool
-- **reCAPTCHA v2** - Protección contra bots
-
-### Infraestructura
-- **Git** - Control de versiones
-- **PostgreSQL** - Base de datos relacional
-
-## 📁 Estructura del Proyecto
+## 📁 Estructura
 
 ```
 cedica-management-system/
-├── admin/                      # Backend (API REST con Flask)
-│   ├── src/
-│   │   ├── core/              # Configuración y lógica central
-│   │   │   ├── config.py      # Configuración de la app
-│   │   │   ├── database.py    # Configuración de BD
-│   │   │   ├── seeds.py       # Datos iniciales
-│   │   │   ├── models/        # Modelos de datos (ORM)
-│   │   │   ├── repositories/  # Acceso a datos
-│   │   │   └── validation/    # Validaciones
-│   │   └── web/               # Interfaz web
-│   │       ├── api/           # Endpoints de API
-│   │       ├── controllers/   # Controladores
-│   │       ├── handlers/      # Manejo de errores
-│   │       ├── helpers/       # Funciones auxiliares
-│   │       ├── schemas/       # Esquemas de validación
-│   │       └── templates/     # Templates HTML
-│   ├── static/                # Recursos estáticos
-│   ├── app.py                 # Entrada de la aplicación
-│   ├── pyproject.toml         # Configuración de Poetry
-│   └── README.md              # Documentación del backend
-│
-├── portal/                     # Frontend (Vue.js)
-│   ├── src/
-│   │   ├── components/        # Componentes Vue reutilizables
-│   │   ├── views/             # Vistas/páginas
-│   │   ├── router/            # Configuración de rutas
-│   │   ├── stores/            # Estado (Pinia)
-│   │   ├── assets/            # Estilos y recursos
-│   │   ├── App.vue            # Componente raíz
-│   │   └── main.js            # Punto de entrada
-│   ├── public/                # Archivos públicos estáticos
-│   ├── index.html             # HTML principal
-│   ├── package.json           # Dependencias npm
-│   ├── vite.config.js         # Configuración de Vite
-│   ├── tailwind.config.js     # Configuración de Tailwind
-│   ├── postcss.config.js      # Configuración de PostCSS
-│   └── README.md              # Documentación del frontend
-│
-├── calculator/                # Módulo de cálculos (utilidad)
-│   ├── src/
-│   │   ├── suma.py
-│   │   ├── resta.py
-│   │   ├── multiplicacion.py
-│   │   └── division.py
-│   └── main.py
-│
-└── README.md                  # Este archivo
+├── admin/                  # Backend Flask
+│   ├── app.py              # Punto de entrada
+│   ├── .env.example        # Variables de entorno disponibles
+│   ├── src/core/           # Config, modelos, repositorios, validaciones, seeds
+│   ├── src/web/            # Controladores, API, templates, helpers
+│   └── public/static/      # CSS e imágenes (servidos en /static)
+├── portal/                 # Frontend Vue
+│   ├── .env.example
+│   └── src/                # Vistas, componentes, stores, router
+└── calculator/             # Utilidad de práctica (independiente del sistema)
 ```
 
-## 📦 Requisitos Previos
+## 💻 Correrlo en local
 
-Antes de empezar, asegúrate tener instalado:
+### Requisitos
 
-### Para el Backend
-- **Python** 3.12 o superior
-- **PostgreSQL** 12 o superior
-- **Poetry** (gestor de dependencias Python)
+- **Python 3.12 o superior** (probado con 3.14) y **[Poetry](https://python-poetry.org/)**
+- **PostgreSQL** corriendo en `localhost:5432`
+- **Node.js 18 o superior**
 
-### Para el Frontend
-- **Node.js** 18+ y **npm** 9+
+### 1. Base de datos
 
-### Servicios Externos
-- **MinIO** (para almacenamiento de objetos)
-- **Google OAuth** (para autenticación opcional)
-
-## 🔧 Instalación y Configuración
-
-### Requisitos Previos ✓
-
-Asegúrate de tener instalado:
-- **PostgreSQL 12+** corriendo en `localhost:5432`
-- **Python 3.12+**
-- **Node.js 18+** y **npm 9+**
-
-### 1. Clonar el Repositorio
-
-```bash
-git clone <URL_DEL_REPOSITORIO>
-cd cedica-management-system
-```
-
-### 2. Configurar Backend (Admin)
-
-#### 2.1 Instalar Dependencias
-
-```bash
-cd admin
-pip install flask psycopg2-binary flask-sqlalchemy minio marshmallow google-auth google-auth-oauthlib google-auth-httplib2 flask-cors matplotlib pytest
-```
-
-#### 2.2 Configurar Variables de Entorno
-
-Crea un archivo `.env` en la carpeta `admin/`:
-
-```env
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/grupo10
-DATABASE_USERNAME=postgres
-DATABASE_PASSWORD=postgres
-DATABASE_HOST=localhost
-DATABASE_PORT=5432
-FLASK_ENV=development
-SECRET_KEY=dev-secret-key
-```
-
-**Nota:** Ajusta `postgres` y `grupo10` según tu configuración local.
-
-#### 2.3 Crear Base de Datos
-
-Usa **MINGW64**, **Git Bash** o **PowerShell**:
+Creá la base `grupo10`:
 
 ```bash
 psql -U postgres -c "CREATE DATABASE grupo10;"
 ```
 
-#### 2.4 Inicializar Base de Datos
+Por defecto el admin se conecta con el usuario `postgres` y la contraseña `postgres`. Si los tuyos son distintos, mirá el paso 2.
+
+### 2. Admin (backend)
 
 ```bash
 cd admin
-flask --app app.py reset-db
-flask --app app.py seeds-db
+poetry install
+
+# Solo si tus datos de Postgres no son los de por defecto:
+cp .env.example .env      # y editá DATABASE_USERNAME / DATABASE_PASSWORD
+
+# Crear las tablas y cargar los datos de prueba (la primera vez)
+poetry run flask --app app.py reset-db
+poetry run flask --app app.py seeds-db
+
+# Levantar el servidor
+poetry run flask --app app.py run
 ```
 
-Esto creará todas las tablas y cargará datos iniciales (roles, permisos, usuarios de prueba).
+El panel queda en **http://localhost:5000**.
 
-### 3. Configurar Frontend (Portal)
+> ⚠️ `reset-db` **borra todas las tablas** y las vuelve a crear. Usalo solo para inicializar o resetear la base.
 
-#### 3.1 Instalar Dependencias
+### 3. Portal (frontend)
+
+En otra terminal:
 
 ```bash
 cd portal
 npm install
-```
-
-#### 3.2 Configurar Variables de Entorno (Opcional)
-
-Crea un archivo `.env.local` en la carpeta `portal/` si necesitas conectar a un endpoint específico:
-
-```env
-VITE_API_URL=http://localhost:5000
-```
-
-Por defecto ya está configurado para conectar al backend en `localhost:5000`.
-
-## 🚀 Ejecución
-
-### Opción A: Ejecutar Ambas Partes (Recomendado)
-
-Abre **dos terminales** en la carpeta raíz del proyecto:
-
-**Terminal 1 - Backend:**
-```bash
-cd admin
-python app.py
-```
-
-**Terminal 2 - Frontend:**
-```bash
-cd portal
+cp .env.example .env      # apunta a http://localhost:5000
 npm run dev
 ```
 
-La aplicación estará disponible en:
-- **Frontend:** `http://localhost:5173`
-- **Backend API:** `http://localhost:5000`
+El portal queda en **http://localhost:5173**.
 
-### Opción B: Ejecutar Solo el Backend
+En desarrollo, el formulario de contacto usa las [claves de prueba de reCAPTCHA de Google](https://developers.google.com/recaptcha/docs/faq): el captcha siempre valida y muestra un aviso de "solo para pruebas".
 
-```bash
-cd admin
-python app.py
-```
+### Usuarios de prueba
 
-API disponible en `http://localhost:5000`
+Los crea `seeds-db` y **son solo para desarrollo**:
 
-### Opción C: Ejecutar Solo el Frontend
+| Rol | Email | Contraseña |
+|---|---|---|
+| System Admin | admin@admin.com | admin |
+| Administración | rol2@mail.com | 123456 |
+| Técnica | rol3@mail.com | 123456 |
+| Voluntariado | rol4@mail.com | 123456 |
+| Ecuestre | rol5@mail.com | 123456 |
+| Editor | rol6@mail.com | 123456 |
 
-```bash
-cd portal
-npm run dev
-```
+### Qué funciona sin configurar nada extra
 
-Frontend disponible en `http://localhost:5173`
+- ✅ Todo el panel: usuarios, jinetes, caballos, cobros, reportes, contenidos y contactos.
+- ✅ El portal: noticias y formulario de contacto.
+- ❌ La subida y descarga de archivos necesita un MinIO o un almacenamiento S3 (`MINIO_*` en `.env`). Los documentos de tipo *enlace* sí funcionan.
+- ❌ El login con Google necesita `client_secrets.json`. Si no está, el botón no se muestra.
 
-### Build para Producción
+## 🔒 Seguridad
 
-**Frontend:**
-```bash
-cd portal
-npm run build
-```
+- **CSRF**: todos los formularios del panel llevan token (Flask-WTF), y las acciones de borrado son `POST`, nunca links `GET`.
+- **Control de acceso**: cada ruta verifica el permiso correspondiente. Los documentos exigen el permiso de la entidad a la que pertenecen (por ejemplo `horse_show` o `rider_update`) y se valida que el documento sea de esa entidad.
+- **Rate limiting**: el login permite 5 intentos por minuto por IP, y el formulario de contacto 5 mensajes por minuto.
+- **reCAPTCHA** validado en el backend antes de guardar un mensaje de contacto.
+- **CORS** restringido: solo los orígenes de `CORS_ORIGINS` pueden llamar a `/api/*`.
+- **Sesión**: cookie `HttpOnly` y `SameSite=Lax`, `Secure` en producción. La sesión se regenera al iniciar sesión.
+- **Contraseñas** con hash (Werkzeug). Las consultas pasan por el ORM, sin SQL armado a mano. Jinja escapa el HTML automáticamente.
+- En **producción** la app no arranca sin `SECRET_KEY` ni `DATABASE_URL`.
 
-Los archivos compilados estarán en `portal/dist/`
+## ▲ Demo en Vercel
 
-## 📝 Credenciales de Prueba
+La demo pública corre con `FLASK_ENV=demo`. En ese modo el admin usa **SQLite** en el directorio temporal, crea las tablas y carga los datos de prueba al arrancar, y los **reinicia solos** cada `DEMO_RESET_HOURS` horas (6 por defecto). No necesita una base externa.
 
-Una vez iniciada la aplicación, puedes login con:
+Son dos proyectos de Vercel creados desde el mismo repo, con **Production Branch = `development`** (*Settings → Git*):
 
-```
-System Admin:
-  Email: admin@admin.com
-  Contraseña: admin
+| Proyecto | Root Directory | Variables de entorno |
+|---|---|---|
+| Admin | `admin` | `FLASK_ENV=demo`, `SECRET_KEY=<valor aleatorio>`, `CORS_ORIGINS=https://<url-del-portal>` |
+| Portal | `portal` | `VITE_API_BASE_URL=https://<url-del-admin>` |
 
-Administración:
-  Email: rol2@mail.com
-  Contraseña: 123456
+Limitaciones de la demo:
 
-Técnica:
-  Email: rol3@mail.com
-  Contraseña: 123456
+- Cada instancia de Vercel tiene su propia copia de la base, así que un cambio puede no verse si el siguiente pedido lo atiende otra instancia. Al reiniciarse una instancia, los datos vuelven al estado inicial.
+- Sin MinIO no se pueden subir archivos, pero los documentos de tipo enlace funcionan.
+- El formulario de contacto usa la clave de prueba de reCAPTCHA salvo que se configuren `RECAPTCHA_SECRET_KEY` y `VITE_RECAPTCHA_SITE_KEY`.
 
-Voluntariado:
-  Email: rol4@mail.com
-  Contraseña: 123456
+## 🌐 Producción
 
-Ecuestre:
-  Email: rol5@mail.com
-  Contraseña: 123456
+Hay que definir `FLASK_ENV=production` y al menos `SECRET_KEY`, `DATABASE_URL`, `CORS_ORIGINS` (la URL del portal) y `RECAPTCHA_SECRET_KEY`. En el portal, `VITE_API_BASE_URL` y `VITE_RECAPTCHA_SITE_KEY`. Todas las variables están documentadas en [admin/.env.example](admin/.env.example) y [portal/.env.example](portal/.env.example).
 
-Editor:
-  Email: rol6@mail.com
-  Contraseña: 123456
-```
-
-## 🔗 Integración Frontend-Backend
-
-El frontend está configurado para conectar automáticamente al backend en `http://localhost:5000`. Para cambiar esto, edita el archivo `.env.local` en la carpeta `portal`.
-
-## ⚠️ Notas Importantes
-
-- **PostgreSQL debe estar corriendo** en `localhost:5432` antes de iniciar el backend
-- **Usa MINGW64 o Git Bash** en Windows si necesitas usar `psql` desde terminal
-- El archivo `flake.nix` es para usuarios Linux/macOS con Nix; en Windows no es necesario
-- Las variables de entorno en `.env` (backend) y `.env.local` (frontend) son opcionales si usas los valores por defecto
-
-## 🧪 Testing
-
-### Backend
-
-```bash
-cd admin
-pytest
-```
-
-### Frontend (Linting)
+## 🧹 Lint del portal
 
 ```bash
 cd portal
@@ -312,80 +154,6 @@ npm run lint
 npm run format
 ```
 
-## 🧠 Conceptos Aplicados
+## 👥 Equipo
 
-- **Arquitectura MVC** - Separación clara de responsabilidades
-- **REST API** - Endpoints RESTful bien diseñados
-- **ORM (SQLAlchemy)** - Mapeo objeto-relacional
-- **Validaciones** - Cliente y servidor
-- **Seguridad Web**
-  - Protección contra XSS
-  - CSRF tokens
-  - Protección contra SQL Injection
-  - Hash seguro de contraseñas
-- **Control de Accesos** - Basado en roles y permisos
-- **State Management** - Pinia para Vue.js
-- **Almacenamiento de Objetos** - MinIO para archivos
-- **Trabajo en Equipo** - Versionado semántico y Git workflow
-- **Componentes Reutilizables** - Componentes Vue modulares
-- **CI/CD Ready** - Estructura preparada para integración continua
-
-## 📚 Documentación Adicional
-
-- [Documentación del Backend](./admin/README.md)
-- [Documentación del Frontend](./portal/README.md)
-
-## 👥 Equipo de Desarrollo
-
-Proyecto desarrollado en equipo como parte de un trabajo académico.
-
-## 📄 Licencia
-
-Este proyecto está bajo licencia MIT.
-
----
-
-🚀 Tecnologías utilizadas
-Backend: Python, Flask
-Frontend: Vue.js
-Base de datos: PostgreSQL
-ORM: SQLAlchemy
-Almacenamiento: MinIO
-Control de versiones: Git
-
-⚙️ Funcionalidades principales
-Sistema de autenticación sin librerías externas
-Control de accesos mediante roles y permisos
-Gestión de usuarios, jinetes/amazonas y equipo
-Registro de cobros y reportes estadísticos
-Gestión de caballos y documentación asociada
-API REST para integración con frontend
-Portal público desarrollado en Vue.js
-
-🧠 Conceptos aplicados
-Arquitectura MVC
-Validaciones cliente/servidor
-Seguridad web (XSS, CSRF, SQL Injection)
-Trabajo en equipo y versionado semántico
-
-
-⚙️ Instalación
-# Clonar repositorio
-git clone https://github.com/lucamaffeo/cedica-management-system.git
-
-# Backend
-cd .\cedica-management-system\admin\ 
-
-# Instalar dependencias con Poetry
-poetry install
-
-# Activar entorno
-poetry env activate
-
-# Ejecutar aplicación
-poetry run python app.py
-
-🔹 Frontend
-cd portal
-npm install
-npm run dev
+Proyecto desarrollado en equipo como trabajo académico.

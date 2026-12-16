@@ -1,18 +1,9 @@
 <script setup>
-/* global recaptcha */
+/* global grecaptcha */
 import { ref } from 'vue';
 import { useContactStore } from '@/stores/contact';
 import { storeToRefs } from 'pinia';
 import { RecaptchaV2 } from "vue3-recaptcha-v2";
-
-const handleWidgetId = (widgetId) => {
-};
-const handleErrorCallback = () => {
-};
-const handleExpiredCallback = () => {
-};
-const handleLoadCallback = (response) => {
-};
 
 // Variables
 const title = ref('');
@@ -31,7 +22,7 @@ const submitForm = async () => {
         return;
       }
 
-      // Obtener el token de reCAPTCHA
+      // Obtener el token de reCAPTCHA (el backend lo valida con Google)
       const recaptchaToken = grecaptcha.getResponse();
 
       if (!recaptchaToken) {
@@ -39,19 +30,19 @@ const submitForm = async () => {
         return;
       }
 
-      const messageData = {
+      await contactStore.sendMessage({
         title: title.value,
         email: email.value,
         description: description.value,
-      };
-
-console.log('Datos del mensaje:', messageData); // Verificar los datos antes de enviarlos
-
-await contactStore.sendMessage(messageData);
+        recaptcha_token: recaptchaToken,
+      });
 
       if (!error.value) {
         setSuccess('Formulario enviado correctamente.');
         resetForm();
+      } else {
+        // Un token de reCAPTCHA solo se puede usar una vez
+        grecaptcha.reset();
       }
     } catch (err) {
       console.error('Error al enviar el formulario:', err);
@@ -84,7 +75,6 @@ const resetForm = () => {
   description.value = '';
   grecaptcha.reset();
   setError(null);
-  setSuccess(null);
 };
 
 // Función para establecer un mensaje de error
@@ -114,12 +104,7 @@ const setSuccess = (msg) => {
         <label for="description" class="block text-sm font-medium text-gray-700">Cuerpo del mensaje</label>
         <textarea id="description" v-model="description" required class="mt-1 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"></textarea>
       </div>
-      <RecaptchaV2
-        @widget-id="handleWidgetId"
-        @error-callback="handleErrorCallback"
-        @expired-callback="handleExpiredCallback"
-        @load-callback="handleLoadCallback"
-      />
+      <RecaptchaV2 />
       <button type="submit" :disabled="loading" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
         {{ loading ? 'Enviando...' : 'Enviar' }}
       </button>

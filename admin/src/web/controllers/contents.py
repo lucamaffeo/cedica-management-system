@@ -128,7 +128,7 @@ def update(id):
     return redirect(url_for("contents.index"))
 
 
-@bp.get("/<int:id>/delete")
+@bp.post("/<int:id>/delete")
 @has_permission("content_destroy")
 def delete(id):
     """

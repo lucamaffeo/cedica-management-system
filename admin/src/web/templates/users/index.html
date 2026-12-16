@@ -1,4 +1,5 @@
 {% extends "base_index.html" %}
+{% from "macros.html" import delete_button %}
 
 {% block title %}
     Usuarios
@@ -46,7 +47,7 @@ Buscar por email
         <td>
 		  <a href="{{ url_for('users.show', id=user.id) }}">Ver</a><br>
 		  <a href="{{ url_for('users.update', id=user.id) }}">Editar</a><br>
-		  <a href="{{ url_for('users.delete', id=user.id) }}" onclick="return confirm('¿Está seguro?')" {% if user_id == user.id %}style="display: none"{% endif %}>Eliminar</a>
+		  {% if user_id != user.id %}{{ delete_button(url_for('users.delete', id=user.id)) }}{% endif %}
         </td>
     </tr>
     {% else %}

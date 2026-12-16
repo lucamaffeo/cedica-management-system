@@ -94,7 +94,7 @@ def show(id):
     return render_template("contacts/show.html", contact=contact)
 
 
-@bp.get("/<int:id>/delete")
+@bp.post("/<int:id>/delete")
 @has_permission("contact_destroy")
 def delete(id):
     """

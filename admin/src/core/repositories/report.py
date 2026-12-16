@@ -4,6 +4,15 @@ from src.core.database import db
 from src.core.models.receipt import Receipt
 from src.core.models.employee import Employee
 from sqlalchemy import func, cast, String
+from datetime import datetime
+
+
+def _years_ago(moment, years):
+    """La misma fecha N años atrás (el 29/02 pasa al 28/02 si hace falta)."""
+    try:
+        return moment.replace(year=moment.year - years)
+    except ValueError:
+        return moment.replace(year=moment.year - years, day=28)
 
 
 def list_employees_by_seniority(sort_by='start_date', direction='asc', search=None, job_position=None, min_seniority=None, max_seniority=None, start_date=None, page=1, per_page=None):
@@ -40,12 +49,15 @@ def list_employees_by_seniority(sort_by='start_date', direction='asc', search=No
     if start_date:
         query = query.filter(Employee.start_date == start_date)
 
+    # Antigüedad en años completos, calculada con fechas límite en Python
+    # para que funcione igual en PostgreSQL y en SQLite.
+    today = datetime.now()
     if min_seniority is not None:
-        query = query.filter(func.date_part(
-            'year', func.age(Employee.start_date)) >= min_seniority)
+        # al menos N años: ingresó hace N años o antes
+        query = query.filter(Employee.start_date <= _years_ago(today, min_seniority))
     if max_seniority is not None:
-        query = query.filter(func.date_part(
-            'year', func.age(Employee.start_date)) <= max_seniority)
+        # como mucho M años completos: ingresó después de hace M+1 años
+        query = query.filter(Employee.start_date > _years_ago(today, max_seniority + 1))
 
     # Ordenar
     if sort_by in ['start_date', 'name', 'job_position']:
@@ -56,10 +68,11 @@ def list_employees_by_seniority(sort_by='start_date', direction='asc', search=No
             query = query.order_by(column.desc())
 
     if sort_by == 'seniority':
+        # Más antigüedad = fecha de ingreso más vieja
         if direction == 'asc':
-            query = query.order_by(func.age(Employee.start_date).asc())
+            query = query.order_by(Employee.start_date.desc())
         else:
-            query = query.order_by(func.age(Employee.start_date).desc())
+            query = query.order_by(Employee.start_date.asc())
 
     # Paginación
     items_per_page = current_app.config.get('ITEMS_PER_PAGE')

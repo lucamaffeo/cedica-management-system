@@ -11,21 +11,15 @@ const app = createApp(App)
 
 app.use(createPinia())
 app.use(install, {
-  sitekey: '6Lf0IoEqAAAAAAfIpO43s09xFnVzywmnYpowpP69',
+  // Clave pública del sitio. Si no se define, se usa la clave de prueba de
+  // Google (solo para desarrollo: el widget siempre valida).
+  sitekey: import.meta.env.VITE_RECAPTCHA_SITE_KEY || '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI',
   language: 'es-419',
   theme: 'dark',
-  callback: () => {
-    console.log('reCAPTCHA cargado correctamente.');
-  },
-  'expired-callback': () => {
-    console.log('reCAPTCHA expirado.');
-  },
   'error-callback': (err) => {
     console.error('Error al cargar reCAPTCHA:', err);
   }
 });
 app.use(router)
-
-
 
 app.mount('#app')

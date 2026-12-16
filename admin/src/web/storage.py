@@ -14,7 +14,8 @@ class Storage:
         secure = app.config.get('MINIO_SECURE', False)
 
         if not all([minio_server, access_key, secret_key]):
-            raise ValueError('Minio configuration missing.')
+            app.storage = self
+            return app
 
         self._client = Minio(minio_server, access_key=access_key,
                              secret_key=secret_key, secure=secure)

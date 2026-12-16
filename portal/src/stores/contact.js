@@ -1,6 +1,13 @@
 import { defineStore } from 'pinia';
 import { useApiStore } from './apiStore'; // Importa el store global de la API
 
+// Convierte { campo: ["mensaje", ...] } del backend en un texto legible
+const formatErrors = (errors) =>
+  Object.values(errors)
+    .flat()
+    .map((message) => (typeof message === 'string' ? message : JSON.stringify(message)))
+    .join(' ');
+
 export const useContactStore = defineStore('contact', {
   state: () => ({
     loading: false,
@@ -22,8 +29,10 @@ export const useContactStore = defineStore('contact', {
           this.success = 'Mensaje enviado correctamente.';
         }
       } catch (err) {
-        if (err.response?.data?.errors) {
-          this.error = err.response.data.errors;
+        if (err.response?.status === 429) {
+          this.error = 'Enviaste demasiados mensajes. Esperá un momento y volvé a intentar.';
+        } else if (err.response?.data?.errors) {
+          this.error = formatErrors(err.response.data.errors);
         } else {
           this.error = 'Error desconocido al enviar el mensaje.';
         }

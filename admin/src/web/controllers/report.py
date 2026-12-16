@@ -1,7 +1,6 @@
 from datetime import datetime
 from src.core.validation.models.report import ReportValidator
 from src.web.helpers.flash import flash_validation_errors
-from src.core.models.horse import has_permission
 from src.core.repositories.report import list_employees_by_seniority, list_receipts_by_payment_method, list_riders_by_age
 from src.core.models import grafic
 from src.core.repositories.grafic import generar_grafico_barras_apiladas_ingresos, generar_grafico_barras_becados, generar_grafico_barras_ingresos_por_mes, generar_grafico_torta_discapacidades
@@ -41,15 +40,6 @@ def discapacidades():
     """
     img = generar_grafico_torta_discapacidades()
     return send_file(img, mimetype='image/png')
-
-
-@bp.route('/generate', methods=['GET'])
-@has_permission('report_index')
-def report_form():
-    """
-    Renderiza el formulario para generar reportes.
-    """
-    return render_template('report/reports_form.html')
 
 
 @bp.route('/becados')

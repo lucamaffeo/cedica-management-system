@@ -1,4 +1,5 @@
 {% extends "base_index.html" %}
+{% from "macros.html" import delete_button %}
 
 {% block title %}
     Contactos
@@ -34,7 +35,7 @@
         <td>
             <a href="{{ url_for('contacts.show', id=contact.id) }}">Ver</a><br>
             <a href="{{ url_for('contacts.update', id=contact.id) }}">Editar</a><br>
-            <a href="{{ url_for('contacts.delete', id=contact.id) }}" onclick="return confirm('¿Está seguro?')">Eliminar</a>
+            {{ delete_button(url_for('contacts.delete', id=contact.id)) }}
         </td>
     </tr>
     {% else %}

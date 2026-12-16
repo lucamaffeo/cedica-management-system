@@ -1,22 +1,36 @@
 import io
-from flask import Blueprint, redirect, render_template, request, url_for, flash, send_file
+import logging
+from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for, flash, send_file
 from src.core.validation.models.document import DocumentValidator
 from src.web.helpers.flash import flash_validation_errors
-from src.web.helpers.documentation import clean_entity_type
+from src.web.helpers.documentation import clean_entity_type, has_entity_permission
 from src.core.repositories import document as document_repository
-from src.web.helpers.auth import has_permission
 
 bp = Blueprint("documents", __name__, url_prefix="/documents")
+
+logger = logging.getLogger(__name__)
+
+
+def _get_entity_document_or_404(entity_type, entity_id, id):
+    """
+    Devuelve el documento solo si pertenece a la entidad de la URL.
+    Evita acceder a documentos de otra entidad cambiando el id en la URL.
+    """
+    document = document_repository.get_document(id)
+    if not document or document.entity_type != entity_type or document.entity_id != entity_id:
+        abort(404)
+    return document
 
 # list documents
 
 
 @bp.get("/<string:entity_type>/<int:entity_id>/")
 @clean_entity_type
+@has_entity_permission("show")
 def index(entity_type, entity_id):
     """
     Renderiza la página de índice de documentos con paginación y filtros.
-    
+
     :param entity_type: Tipo de entidad a la que pertenece el documento.
     :param entity_id: ID de la entidad a la que pertenece el documento.
     """
@@ -36,56 +50,62 @@ def index(entity_type, entity_id):
 # destroy document
 
 
-@bp.get("/<string:entity_type>/<int:entity_id>/<int:id>/delete")
+@bp.post("/<string:entity_type>/<int:entity_id>/<int:id>/delete")
 @clean_entity_type
+@has_entity_permission("update")
 def delete(entity_type, entity_id, id):
     """
     Elimina un documento específico.
-    
+
     :param entity_type: Tipo de entidad a la que pertenece el documento.
     :param entity_id: ID de la entidad a la que pertenece el documento.
     :param id: ID del documento a eliminar.
     """
-    if document_repository.delete_document(id):
+    _get_entity_document_or_404(entity_type, entity_id, id)
+    try:
+        document_repository.delete_document(id)
         flash("Documento eliminado con éxito.", "info")
-        return redirect(url_for("documents.index", entity_type=entity_type, entity_id=entity_id))
-    else:
-        flash("Documento no encontrado.", "error")
-        return redirect(request.referrer)
+    except document_repository.StorageError:
+        logger.exception("Error al eliminar el documento %s", id)
+        flash("No se pudo eliminar el documento.", "error")
+    return redirect(url_for("documents.index", entity_type=entity_type, entity_id=entity_id))
 
 # download document
 
 
 @bp.get("/<string:entity_type>/<int:entity_id>/<int:id>/dl")
+@clean_entity_type
+@has_entity_permission("show")
 def download(entity_type, entity_id, id):
     """
     Descarga un documento específico.
-    
+
     :param entity_type: Tipo de entidad a la que pertenece el documento.
     :param entity_id: ID de la entidad a la que pertenece el documento.
     :param id: ID del documento a descargar.
     """
-    document = document_repository.get_document(id)
-    if not document:
-        flash("Documento no encontrado.", "error")
-        return redirect(request.referrer)
-    else:
+    document = _get_entity_document_or_404(entity_type, entity_id, id)
+    try:
         file_data, file_name = document_repository.download_file(document.file)
-        return send_file(
-            io.BytesIO(file_data),
-            as_attachment=True,
-            download_name=file_name
-        )
+    except document_repository.StorageError:
+        flash("No se pudo descargar el documento.", "error")
+        return redirect(url_for("documents.index", entity_type=entity_type, entity_id=entity_id))
+    return send_file(
+        io.BytesIO(file_data),
+        as_attachment=True,
+        download_name=file_name
+    )
 
 # add document
 
 
 @bp.get("/<string:entity_type>/<int:entity_id>/create")
 @clean_entity_type
+@has_entity_permission("update")
 def add(entity_type, entity_id):
     """
     Renderiza el formulario para agregar un nuevo documento.
-    
+
     :param entity_type: Tipo de entidad a la que pertenece el documento.
     :param entity_id: ID de la entidad a la que pertenece el documento.
     """
@@ -96,10 +116,11 @@ def add(entity_type, entity_id):
 
 @bp.post("/<string:entity_type>/<int:entity_id>/create")
 @clean_entity_type
+@has_entity_permission("update")
 def create(entity_type, entity_id):
     """
     Crea un nuevo documento basado en los datos del formulario.
-    
+
     :param entity_type: Tipo de entidad a la que pertenece el documento.
     :param entity_id: ID de la entidad a la que pertenece el documento.
     """
@@ -144,6 +165,16 @@ def create(entity_type, entity_id):
         )
         flash("Documento agregado con éxito.", "success")
         return redirect(url_for("documents.index", entity_type=document.entity_type, entity_id=document.entity_id))
-    except Exception as e:
-        flash(f"Error al agregar el documento: {str(e)}", "error")
+    except document_repository.StorageError:
+        if file and not current_app.storage.client:
+            # Sin MinIO configurado (por ejemplo en la demo) solo se pueden cargar enlaces
+            flash("La subida de archivos no está disponible en esta instalación. Podés cargar un enlace.", "error")
+        else:
+            logger.exception("Error al crear un documento para %s/%s", entity_type, entity_id)
+            flash("No se pudo agregar el documento.", "error")
+        return redirect(url_for("documents.add", entity_type=entity_type, entity_id=entity_id))
+    except Exception:
+        # El detalle (p. ej. errores de MinIO) va al log, no al usuario
+        logger.exception("Error al crear un documento para %s/%s", entity_type, entity_id)
+        flash("No se pudo agregar el documento.", "error")
         return redirect(url_for("documents.add", entity_type=entity_type, entity_id=entity_id))

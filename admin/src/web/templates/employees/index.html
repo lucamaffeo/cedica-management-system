@@ -1,4 +1,5 @@
 {% extends "base_index.html" %}
+{% from "macros.html" import delete_button %}
 
 {% block title %}
 Empleados
@@ -48,7 +49,7 @@ Buscar por Nombre, Apellido, DNI o Email
             <td>
                 <a href="{{ url_for('employees.show', id=employee.id) }}">Ver</a>
                 <a href="{{ url_for('employees.edit', id=employee.id) }}">Editar</a>
-                <a href="{{ url_for('employees.delete', id=employee.id) }}" onclick="return confirm('¿Está seguro?')">Eliminar</a>
+                {{ delete_button(url_for('employees.delete', id=employee.id)) }}
                 <a href="{{ url_for('documents.index', entity_type="employees", entity_id=employee.id) }}">Ver documentos</a>
 
             </td>

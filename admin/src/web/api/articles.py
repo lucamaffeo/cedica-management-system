@@ -23,8 +23,9 @@ def index():
     published_from = request.args.get('published_from')
     published_to = request.args.get('published_to')
     # Si no se envía el parámetro, se asigna el valor por defecto. Si se envía con valor '', también se asigna el valor por defecto.
-    page = request.args.get('page', 1, type=int)
-    per_page =  request.args.get('per_page', 10, type=int)
+    page = max(request.args.get('page', 1, type=int), 1)
+    # Acotar el tamaño de página para que no se pueda pedir toda la tabla de una vez
+    per_page = min(max(request.args.get('per_page', 10, type=int), 1), 50)
 
     articles = content.list_contents_api(
         author=author, published_from=published_from, published_to=published_to, page=page, per_page=per_page)

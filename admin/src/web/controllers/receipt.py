@@ -141,7 +141,7 @@ def update(id):
     return redirect(url_for("receipts.index"))
 
 
-@bp.get("/<int:id>/delete")
+@bp.post("/<int:id>/delete")
 @has_permission("receipt_destroy")
 def delete(id):
     """

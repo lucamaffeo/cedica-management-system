@@ -7,6 +7,14 @@ from src.web.helpers.flash import flash_validation_errors
 
 bp = Blueprint("payments", __name__, url_prefix="/payments")
 
+# Únicos campos que el formulario puede asignar al pago (evita asignar
+# columnas arbitrarias como "id" y deja afuera el csrf_token)
+PAYMENT_FIELDS = ("amount", "description", "date", "type", "beneficiary_id")
+
+
+def _payment_fields(form):
+    return {field: form.get(field) for field in PAYMENT_FIELDS if field in form}
+
 
 @bp.get("/")
 @has_permission("payment_index")
@@ -48,7 +56,7 @@ def create():
     """
     Crea un nuevo pago basado en los datos del formulario.
     """
-    params = request.form.to_dict()
+    params = _payment_fields(request.form)
 
     validator = PaymentValidator()
     errors = validator.validate_create(params)
@@ -108,7 +116,7 @@ def update(id):
     
     :param id: ID del pago a actualizar.
     """
-    params = request.form.to_dict()
+    params = _payment_fields(request.form)
 
     validator = PaymentValidator()
     errors = validator.validate_update(params, id)
@@ -127,7 +135,7 @@ def update(id):
     return redirect(url_for("payments.index"))
 
 
-@bp.get("/<int:id>/delete")
+@bp.post("/<int:id>/delete")
 @has_permission("payment_destroy")
 def delete(id):
     """

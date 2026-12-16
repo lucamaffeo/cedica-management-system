@@ -1,0 +1,11 @@
+{#
+  Botón "Eliminar" como formulario POST con token CSRF.
+  Un link GET podría dispararse desde otro sitio (por ejemplo con una <img>),
+  así que las acciones que borran datos siempre van por POST.
+#}
+{% macro delete_button(action, label="Eliminar") -%}
+<form method="POST" action="{{ action }}" class="d-inline" onsubmit="return confirm('¿Está seguro?')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <button type="submit" class="btn btn-link p-0 m-0 align-baseline">{{ label }}</button>
+</form>
+{%- endmacro %}
