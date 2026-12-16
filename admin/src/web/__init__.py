@@ -49,6 +49,16 @@ def create_app(env=None, static_folder="../../public/static"):
     # Initialize storage
     storage.init_app(app)
 
+    @app.after_request
+    def set_security_headers(response):
+        # Evita que otro sitio muestre el panel dentro de un iframe (clickjacking)
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        # El navegador no adivina tipos de archivo (p. ej. un .txt ejecutado como script)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        # No filtrar URLs internas del panel a otros sitios
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
+
     @app.template_filter('merge')
     def _jinja2_merge(dict1, dict2):
         """Merge two dictionaries."""

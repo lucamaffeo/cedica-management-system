@@ -116,7 +116,8 @@ Los crea `seeds-db` y **son solo para desarrollo**:
 
 ## 🔒 Seguridad
 
-- **CSRF**: todos los formularios del panel llevan token (Flask-WTF), y las acciones de borrado son `POST`, nunca links `GET`.
+- **CSRF**: todos los formularios del panel llevan token (Flask-WTF), y las acciones de borrado y el cierre de sesión son `POST`, nunca links `GET`.
+- **Cabeceras HTTP**: `X-Frame-Options: DENY` (evita clickjacking), `X-Content-Type-Options: nosniff` y `Referrer-Policy`.
 - **Control de acceso**: cada ruta verifica el permiso correspondiente. Los documentos exigen el permiso de la entidad a la que pertenecen (por ejemplo `horse_show` o `rider_update`) y se valida que el documento sea de esa entidad.
 - **Rate limiting**: el login permite 5 intentos por minuto por IP, y el formulario de contacto 5 mensajes por minuto.
 - **reCAPTCHA** validado en el backend antes de guardar un mensaje de contacto.

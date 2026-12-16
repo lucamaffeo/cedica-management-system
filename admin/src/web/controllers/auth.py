@@ -55,7 +55,7 @@ def authenticate():
     return redirect(url_for("home"))
 
 
-@bp.get("/logout")
+@bp.post("/logout")
 def logout():
     session.clear()  # Clears all session data
     flash("La sesión se cerró correctamente.", "info")
